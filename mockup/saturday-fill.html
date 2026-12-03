@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T49 Saturday Fill — a request fills the empty Loft hours</title>
+<link rel="stylesheet" href="_shared/nocturne.css">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* the whole app screen from ../, in Nocturne type; no grid on the app screen */
+  #stage{background:#080D16}
+  #stage .vs{position:absolute;left:0;top:0;--font:var(--f-text)}
+  body.autoplay #stage :focus-visible{outline:none}
+  body.autoplay #li-cursor{transition:none}   /* visible from frame one, no fade at the loop seam */
+  #li-cursor svg{transform:scale(1.5);transform-origin:4px 3px}   /* the hand stays readable in a phone-sized reel */
+  #li-cursor.down svg{transform:scale(1.3)}
+</style>
+</head>
+<body>
+<div id="stage" data-title="T49 Saturday Fill" data-url="veraetogrex-portfolio.github.io/saturday-fill">
+  <section class="vs" aria-label="VECTOR Studio" data-assets="../assets/"></section>
+</div>
+<script src="_shared/stage.js"></script>
+<script src="../script.js"></script>
+<script>
+const app = document.querySelector('.vs').saturdayFill;
+const at = sel => { const r = Stage.rect(document.querySelector(sel)); return [r.cx, r.cy]; };
+const REST = [1180, 560];
+// one act on the VECTOR music grid, no pauses: Mira's request is dragged onto the empty Loft hours →
+// confirm in the popover → the hours fill, the ring goes 62.5% → 75%, Loft is full
+Stage.init({
+  reset: () => app.reset(),
+  cursorStart: REST,
+  async demo(s) {
+    const t0 = performance.now();
+    const [gx, gy] = at('[data-rq="0"] .vs-rq-n');
+    await s.wait(40);
+    await s.move([gx + 30, gy + 6], 700);             // from the first frame the hand goes to Mira's request card
+    await s.until(t0, 800);
+    const [dx, dy] = at('[data-row="loft"] .vs-free[data-t="16"]');
+    await s.drag([dx - 40, dy - 2], 520, { pre: 60, post: 50 });   // frame 53 grab → frame 88 drop on 15:00 – 18:00: the card lands as a pending bar
+    await s.wait(240);
+    const [cx, cy] = at('[data-confirm]');
+    await s.move([cx + 70, cy + 6], 1100);            // over to Confirm booking in the popover under the bar, pressed as soon as the hand is there
+    await s.until(t0, 2870);
+    await s.click(null, { hold: 60 });                // frame 176: confirmed — the three hours fill, the ring and revenue count up, Loft is full
+    await s.until(t0, 5400);                          // the camera takes the ring and the Loft row together, pulls back and stops
+  },
+});
+</script>
+</body>
+</html>
